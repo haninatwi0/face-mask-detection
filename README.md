@@ -1,111 +1,69 @@
-# Face Mask Detection System
+# MaskVision - Face Mask Detection
 
-A real-time face mask detection application developed using Python, TensorFlow, OpenCV, and Flask. The system uses a deep learning model based on MobileNetV2 to detect faces and classify whether they are wearing a face mask.
+MaskVision is a computer vision application that detects human faces and classifies whether each person is wearing a face mask. The project combines OpenCV face detection with a deep learning model based on MobileNetV2.
 
-The application integrates computer vision, deep learning, and web development to provide real-time detection through a webcam.
-
-## Project Overview
-
-The system captures video frames from a webcam, detects faces, and classifies each detected face into one of two categories:
-
-- **With Mask:** A face wearing a mask.
-- **Without Mask:** A face without a mask.
-
-Detection results are displayed directly on the video feed, with bounding boxes, classification labels, and confidence scores.
+The application provides a real-time webcam interface where detected faces are highlighted and classified as **With Mask** or **Without Mask**, with their corresponding confidence percentages.
 
 ## Features
 
-- Real-time face detection using OpenCV.
-- Face mask classification using a trained deep learning model.
-- MobileNetV2 transfer learning architecture.
-- Live webcam integration.
-- Bounding boxes around detected faces.
-- Classification labels and confidence scores.
-- Detection statistics dashboard.
-- Flask backend for image processing.
+- Real-time face detection using a webcam.
+- Face mask classification using a trained MobileNetV2 model.
+- Visual bounding boxes around detected faces.
+- Classification labels and confidence percentages.
+- Live detection statistics:
+  - Total faces detected.
+  - Faces wearing masks.
+  - Faces without masks.
+- Start and stop camera controls.
 - Responsive web interface.
-- In-memory webcam frame processing without intentionally saving captured images.
 
 ## Technologies
 
 | Technology | Purpose |
 |---|---|
 | Python | Main programming language |
-| TensorFlow / Keras | Deep learning and model inference |
-| MobileNetV2 | Pretrained convolutional neural network |
+| Flask | Web application and backend |
+| TensorFlow / Keras | Deep learning model |
+| MobileNetV2 | Image classification architecture |
 | OpenCV | Face detection and image processing |
-| NumPy | Numerical operations and image arrays |
-| Flask | Backend and API |
-| HTML5 | Web interface structure |
-| CSS3 | Styling and responsive design |
-| JavaScript | Webcam integration and frontend communication |
+| NumPy | Numerical operations |
+| HTML, CSS, JavaScript | Frontend interface |
+
+## How It Works
+
+The application follows this processing pipeline:
+
+1. The browser accesses the webcam with the user's permission.
+2. JavaScript captures video frames and sends them to the Flask backend.
+3. OpenCV detects faces using a Haar Cascade classifier.
+4. Each detected face is extracted and preprocessed.
+5. The trained MobileNetV2 model classifies each face.
+6. Flask returns the predictions and confidence percentages.
+7. The frontend displays bounding boxes, classification labels, and updated statistics.
 
 ## Machine Learning Model
 
-The classification model is based on **MobileNetV2**, a convolutional neural network pretrained on ImageNet.
+The project uses a MobileNetV2-based binary image classification model.
 
-Transfer learning was used by freezing the pretrained base model and adding custom classification layers for binary classification.
+The two output classes are:
 
-### Model Configuration
+- **With Mask:** The person is wearing a face mask.
+- **Without Mask:** The person is not wearing a face mask.
 
-- Architecture: MobileNetV2
-- Input dimensions: 224 × 224 pixels
-- Input format: RGB
-- Learning approach: Transfer learning
-- Classification: Binary
-- Optimizer: Adam
-- Loss function: Binary Cross-Entropy
-- Training callbacks: Early Stopping and Model Checkpoint
+The model receives face images resized to 224 × 224 pixels. Image preprocessing includes color conversion and preparation of the input tensor.
 
-The model includes an image rescaling layer to ensure consistent preprocessing during training and inference.
+The trained model is saved in:
+
+`models/face_mask_detector.keras`
 
 ## Dataset
 
-The project uses the Face Mask Detection dataset from Prajna Bhandary.
+The dataset contains two image categories:
 
-Source: [Prajna Bhandary - Face Mask Detection](https://github.com/prajnasb/observations)
+- `with_mask/`
+- `without_mask/`
 
-The dataset is already organized in the project directory:
-
-```text
-dataset/
-├── with_mask/
-└── without_mask/
-```
-
-### Dataset Distribution
-
-| Category | Images |
-|---|---:|
-| With Mask | 690 |
-| Without Mask | 686 |
-| **Total** | **1,376** |
-
-The images were validated before training to identify invalid or unreadable files.
-
-### Training and Validation
-
-The dataset was divided into training and validation subsets.
-
-| Subset | Images |
-|---|---:|
-| Training | 1,101 |
-| Validation | 275 |
-| **Total** | **1,376** |
-
-Data augmentation was used during training, along with Early Stopping to help reduce overfitting.
-
-### Training Results
-
-The best validation results recorded during training were:
-
-| Metric | Result |
-|---|---:|
-| Validation Accuracy | 99.27% |
-| Validation Loss | 0.02385 |
-| Best Epoch | 1 |
-
-These metrics represent validation performance and do not guarantee the same accuracy on unseen real-world images.
+The images are used to train and evaluate the binary classification model.
 
 ## Project Structure
 
@@ -137,148 +95,102 @@ face-mask-detection/
 │
 ├── app.py
 ├── requirements.txt
+├── test_camera.py
 ├── test_environment.py
 ├── test_prediction.py
-├── test_camera.py
-├── .gitignore
 └── README.md
 ```
 
 ## Installation
 
-### 1. Clone the Repository
+### Requirements
+
+- Python 3.10
+- Git
+- A webcam
+- A modern web browser
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/haninatwi0/face-mask-detection.git
 cd face-mask-detection
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create a virtual environment
 
-For Windows:
+On Windows PowerShell:
 
 ```powershell
 python -m venv venv
 ```
 
-Activate it:
+### 3. Activate the environment
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Dependencies
+### 4. Install dependencies
 
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-## Running the Project
+## Running the Application
 
-The trained model is included in the `models/` directory, so you do not need to train it again to use the application.
+Start the Flask server:
 
-### 1. Validate the Dataset
-
-```bash
-python -m src.validate_dataset
-```
-
-### 2. Check the Environment
-
-```bash
-python test_environment.py
-```
-
-### 3. Start the Flask Application
-
-```bash
+```powershell
 python app.py
 ```
 
-Open your browser and navigate to:
+Open the application in your browser:
 
-```text
-http://127.0.0.1:5000
-```
+**http://127.0.0.1:5000/**
 
-Allow camera access when prompted.
+Allow browser access to your webcam when prompted, then select **Start Detection**.
 
-The application will start capturing webcam frames and displaying face detection and classification results.
+Use **Stop Camera** to end the webcam session.
+
+The application runs locally on your computer.
 
 ## Training the Model
 
-To train the model again using the existing dataset:
+To train the model using the available dataset:
 
-```bash
+```powershell
 python -m src.train
 ```
 
-The trained model is saved to:
-
-```text
-models/face_mask_detector.keras
-```
+The trained model is saved in the `models/` directory.
 
 ## Testing
 
-The project includes three test scripts:
+The project includes scripts for checking the environment, webcam, and model predictions.
 
-**Environment test**
-
-Checks the Python environment and required dependencies.
-
-```bash
+```powershell
 python test_environment.py
-```
-
-**Prediction test**
-
-Tests the trained model using sample images.
-
-```bash
-python test_prediction.py
-```
-
-**Camera test**
-
-Checks camera functionality.
-
-```bash
 python test_camera.py
+python test_prediction.py
 ```
 
 ## Privacy
 
-Webcam frames are sent to the local Flask backend for processing. The application processes these frames in memory and does not intentionally save webcam images or video recordings.
+The webcam is accessed through the browser with user permission. Video frames are processed by the local Flask application. The project is designed to run locally and does not require an external face-detection API.
 
-The trained model and dataset are stored separately from webcam processing.
+## Project Objective
 
-## Limitations
+This project was developed to practice computer vision, deep learning, image preprocessing, model integration, and full-stack application development using Python.
 
-- Detection performance can be affected by lighting and camera quality.
-- Faces that are partially obstructed or too small may be difficult to classify.
-- The training dataset contains a limited number of images.
-- Validation results may differ from real-world performance.
-- This project is intended for educational and demonstration purposes.
-
-## Future Improvements
-
-- Expand the dataset with more diverse images.
-- Evaluate the model using a separate test dataset.
-- Add precision, recall, F1-score, and confusion matrix evaluation.
-- Improve detection under different lighting conditions.
-- Explore alternative face detection architectures.
-- Optimize inference speed for real-time applications.
+It demonstrates how a trained image classification model can be integrated into a real-time web application.
 
 ## Author
 
 **Hanin Atwi**
 
-Computer Science Student | Software Development
-
-- GitHub: [haninatwi0](https://github.com/haninatwi0)
+GitHub: [@haninatwi0](https://github.com/haninatwi0)
 
 ---
 
-Developed as a practical project in computer vision, deep learning, and web application development.
+**MaskVision | AI-Powered Face Mask Detection | 2026**
